@@ -1,0 +1,19 @@
+=== LAST SEAT: offering 4801 has capacity 1; students 1 and 2 register at the same moment
+
+##### procedure = naive
+[S1] finished
+[S2] finished
+RESULT: 2 seat(s) taken, capacity = 1
+
+##### procedure = safe
+ pg_sleep 
+----------
+ 
+(1 row)
+
+[S1] finished
+psql:sql/30_session_seat.sql:8: ERROR:  Offering 4801 is full (1 of 1 seats)
+CONTEXT:  PL/pgSQL function sp_register_course(integer,integer) line 46 at RAISE
+psql:sql/30_session_seat.sql:9: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+[S2] finished
+RESULT: 1 seat(s) taken, capacity = 1

@@ -1,0 +1,39 @@
+=== ISOLATION: does a transaction see another session's committed change?
+
+##### S1 uses READ COMMITTED (row 1, original exam_score 23.00)
+[S2] updating the score and committing while S1 is still open
+[S1] BEGIN ISOLATION LEVEL READ COMMITTED
+ [S1] first read of exam_score 
+-------------------------------
+                         23.00
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+ [S1] second read of exam_score (same transaction) 
+---------------------------------------------------
+                                             24.00
+(1 row)
+
+
+##### S1 uses REPEATABLE READ (row 1, original exam_score 23.00)
+[S2] updating the score and committing while S1 is still open
+[S1] BEGIN ISOLATION LEVEL REPEATABLE READ
+ [S1] first read of exam_score 
+-------------------------------
+                         23.00
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+ [S1] second read of exam_score (same transaction) 
+---------------------------------------------------
+                                             23.00
+(1 row)
+

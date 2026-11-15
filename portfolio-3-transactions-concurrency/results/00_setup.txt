@@ -1,0 +1,7 @@
+     name      |  id  
+---------------+------
+ offering_a    | 4802
+ offering_b    | 4803
+ offering_cap1 | 4801
+(3 rows)
+

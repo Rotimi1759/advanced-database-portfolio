@@ -1,0 +1,72 @@
+=== Using student 1 and the demo offerings from 00_setup.sql
+
+--- TEST 1: COMMIT - two registrations succeed together and become permanent
+ registrations_inside_txn 
+--------------------------
+                        2
+(1 row)
+
+ registrations_after_commit 
+----------------------------
+                          2
+(1 row)
+
+
+--- TEST 2: ROLLBACK - student changes mind, nothing is kept (student 2)
+ visible_inside_txn 
+--------------------
+                  1
+(1 row)
+
+ after_rollback 
+----------------
+              0
+(1 row)
+
+
+--- TEST 3: ATOMICITY - second step fails (duplicate), so the whole transaction is rolled back (student 3)
+psql:sql/01_commit_rollback.sql:35: ERROR:  Student 3 is already registered for offering 4802
+CONTEXT:  PL/pgSQL function sp_register_course(integer,integer) line 39 at RAISE
+ student3_registrations_kept 
+-----------------------------
+                           0
+(1 row)
+
+
+--- TEST 4: SAVEPOINT - undo only the failed step, keep the earlier work (student 4)
+psql:sql/01_commit_rollback.sql:44: ERROR:  Student 4 is already registered for offering 4802
+CONTEXT:  PL/pgSQL function sp_register_course(integer,integer) line 39 at RAISE
+ offering_id |   status   
+-------------+------------
+        4802 | REGISTERED
+        4803 | REGISTERED
+(2 rows)
+
+
+--- TEST 5: CONSISTENCY - a grade batch with one invalid score is rejected as a whole
+ registration_id | exam_before 
+-----------------+-------------
+               1 |       23.00
+               2 |       36.00
+(2 rows)
+
+psql:sql/01_commit_rollback.sql:58: ERROR:  new row for relation "grade" violates check constraint "grade_exam_score_check"
+DETAIL:  Failing row contains (2, 22.00, 80.00, 102.00, A, 5.0, 7, 2026-11-15 22:49:10.631517+01).
+ registration_id | exam_after_rollback 
+-----------------+---------------------
+               1 |               23.00
+               2 |               36.00
+(2 rows)
+
+
+--- TEST 6: audit trail - committed grade change is logged, rolled-back change is not
+ new_audit_rows_after_rollback 
+-------------------------------
+                             0
+(1 row)
+
+ new_audit_rows_after_commit 
+-----------------------------
+                           1
+(1 row)
+

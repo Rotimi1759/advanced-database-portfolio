@@ -1,0 +1,36 @@
+=== LOST UPDATE: two lecturers/officers adjust the same score at the same time
+Expected result if both changes survive: 23.00 + 5 + 10 = orig+15
+
+##### lock='none'  (none = plain SELECT; FOR UPDATE = row lock)
+[S1] read exam_score = 23.00 (will add 5)
+[S2] read exam_score = 23.00 (will add 10)
+ pg_sleep 
+----------
+ 
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+[S1] committed exam_score = 23.00 + 5
+[S2] committed exam_score = 23.00 + 10
+FINAL exam_score = 33.00
+
+##### lock='FOR UPDATE'  (none = plain SELECT; FOR UPDATE = row lock)
+[S1] read exam_score = 23.00 (will add 5)
+ pg_sleep 
+----------
+ 
+(1 row)
+
+[S1] committed exam_score = 23.00 + 5
+[S2] read exam_score = 28.00 (will add 10)
+ pg_sleep 
+----------
+ 
+(1 row)
+
+[S2] committed exam_score = 28.00 + 10
+FINAL exam_score = 38.00
