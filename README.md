@@ -1,6 +1,6 @@
 # MIT 8103 Advanced Database Systems - Individual Practical Database Portfolio
 
-**Student:** _your name_ | **Matric no.:** _your matric number_ | **Programme:** Master of Information Technology, MIVA Open University | **Session:** 2026/2027, first semester
+**Student:** OHOBU OCHAGU | **Matric no.:** 301929537 | **Programme:** Master of Information Technology, MIVA Open University | **Session:** 2026/2027, first semester
 
 ## Selected case study / organisation
 **University / Student Result Portal** - a simulated university ("Example University") with a central academic-records database.
