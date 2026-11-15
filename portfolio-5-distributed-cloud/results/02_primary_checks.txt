@@ -1,0 +1,22 @@
+Pager usage is off.
+     this_server      
+----------------------
+ PRIMARY (read-write)
+(1 row)
+
+
+== A. (PRIMARY) connected standbys, streaming state and replication lag in bytes
+ application_name | client_addr |   state   | sync_state | replay_lag_bytes 
+------------------+-------------+-----------+------------+------------------
+ replica1         | ::1         | streaming | async      |                0
+(1 row)
+
+
+== B. (PRIMARY) write a marker row, then run this file on the replica to see it arrive
+CREATE TABLE
+ id |        note        |          written_at           
+----+--------------------+-------------------------------
+  1 | written on primary | 2026-11-15 23:32:58.763714+01
+(1 row)
+
+INSERT 0 1

@@ -1,0 +1,21 @@
+ still_replica_before 
+----------------------
+ t
+(1 row)
+
+ promoted 
+----------
+ t
+(1 row)
+
+ still_replica_after 
+---------------------
+ f
+(1 row)
+
+ id |              note              
+----+--------------------------------
+ 34 | written on the promoted server
+(1 row)
+
+INSERT 0 1

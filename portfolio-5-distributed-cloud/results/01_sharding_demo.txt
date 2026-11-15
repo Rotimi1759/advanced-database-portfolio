@@ -1,0 +1,69 @@
+SET
+Pager usage is off.
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 960004
+ANALYZE
+
+== 1. Rows per shard (hash distribution should be even)
+        shard         |  rows  
+----------------------+--------
+ registration_shard_0 | 238658
+ registration_shard_1 | 242304
+ registration_shard_2 | 242448
+ registration_shard_3 | 236594
+(4 rows)
+
+
+== 2. Single-student lookup: the planner touches ONE shard (partition pruning)
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Bitmap Heap Scan on registration_shard_0 registration_sharded
+   Recheck Cond: (student_id = 12345)
+   ->  Bitmap Index Scan on registration_shard_0_pkey
+         Index Cond: (student_id = 12345)
+(4 rows)
+
+
+== 3. Query that does not use the shard key: ALL shards must be scanned (scatter-gather)
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Gather
+   Workers Planned: 2
+   ->  Parallel Append
+         ->  Parallel Seq Scan on registration_shard_2 registration_sharded_3
+               Filter: (offering_id = 4500)
+         ->  Parallel Seq Scan on registration_shard_1 registration_sharded_2
+               Filter: (offering_id = 4500)
+         ->  Parallel Seq Scan on registration_shard_0 registration_sharded_1
+               Filter: (offering_id = 4500)
+         ->  Parallel Seq Scan on registration_shard_3 registration_sharded_4
+               Filter: (offering_id = 4500)
+(11 rows)
+
+
+== 4. Aggregation across shards: each shard aggregates locally, results are combined
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Finalize HashAggregate
+   Group Key: registration_sharded.student_id
+   ->  Gather
+         Workers Planned: 2
+         ->  Partial HashAggregate
+               Group Key: registration_sharded.student_id
+               ->  Parallel Append
+                     ->  Parallel Seq Scan on registration_shard_2 registration_sharded_3
+                     ->  Parallel Seq Scan on registration_shard_1 registration_sharded_2
+                     ->  Parallel Seq Scan on registration_shard_0 registration_sharded_1
+                     ->  Parallel Seq Scan on registration_shard_3 registration_sharded_4
+(11 rows)
+
+
+== 5. Why student_id as the shard key?
+   + transcript, registration and GPA queries are all per student, so they hit one shard
+   - reports per course offering (grade sheets) must query every shard
+   - hash sharding spreads load evenly but makes range queries and re-sharding harder
