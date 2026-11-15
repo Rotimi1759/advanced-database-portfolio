@@ -1,0 +1,5 @@
+# large generated data and local secrets
+portfolio-4-nosql/data/transcripts.jsonl
+*.env
+.env
+.DS_Store
