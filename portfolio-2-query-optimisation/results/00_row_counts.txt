@@ -1,0 +1,11 @@
+      tbl      | count  
+---------------+--------
+ departments   |     20
+ lecturers     |    400
+ courses       |    600
+ offerings     |   4800
+ students      |  20000
+ registrations | 960000
+ grades        | 960000
+(7 rows)
+

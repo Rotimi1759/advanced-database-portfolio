@@ -1,0 +1,36 @@
+SET
+Timing is on.
+CREATE INDEX
+Time: 472.920 ms
+CREATE INDEX
+Time: 349.152 ms
+CREATE INDEX
+Time: 186.222 ms
+CREATE INDEX
+Time: 6.129 ms
+DROP MATERIALIZED VIEW
+Time: 14.585 ms
+SELECT 160
+Time: 1178.900 ms (00:01.179)
+CREATE INDEX
+Time: 5.177 ms
+DROP MATERIALIZED VIEW
+Time: 5.494 ms
+SELECT 20000
+Time: 1666.513 ms (00:01.667)
+CREATE INDEX
+Time: 38.132 ms
+CREATE INDEX
+Time: 107.543 ms
+ANALYZE
+Time: 2640.371 ms (00:02.640)
+        index_name         |  size   
+---------------------------+---------
+ idx_course_offering_term  | 48 kB
+ idx_grade_failed_score    | 3824 kB
+ idx_mv_cgpa_rank          | 632 kB
+ idx_registration_offering | 6448 kB
+ idx_student_lower_email   | 1088 kB
+(5 rows)
+
+Time: 23.497 ms

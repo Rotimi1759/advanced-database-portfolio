@@ -1,0 +1,369 @@
+SET
+SET
+
+Q1 (lecturer / exams officer) : grade sheet for ONE course offering --------
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2896.18..2896.68 rows=200 width=58) (actual time=14.228..14.247 rows=201.00 loops=1)
+   Sort Key: s.matric_no
+   Sort Method: quicksort  Memory: 37kB
+   Buffers: shared hit=1073 read=212
+   ->  Nested Loop Left Join  (cost=709.95..2888.54 rows=200 width=58) (actual time=1.177..13.961 rows=201.00 loops=1)
+         Buffers: shared hit=1070 read=212
+         ->  Hash Join  (cost=709.53..1235.04 rows=200 width=34) (actual time=1.098..6.631 rows=201.00 loops=1)
+               Hash Cond: (s.student_id = r.student_id)
+               Buffers: shared hit=475 read=3
+               ->  Seq Scan on student s  (cost=0.00..473.00 rows=20000 width=30) (actual time=0.021..2.467 rows=20000.00 loops=1)
+                     Buffers: shared hit=273
+               ->  Hash  (cost=707.03..707.03 rows=200 width=12) (actual time=1.057..1.059 rows=201.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                     Buffers: shared hit=202 read=3
+                     ->  Bitmap Heap Scan on registration r  (cost=5.97..707.03 rows=200 width=12) (actual time=0.131..1.012 rows=201.00 loops=1)
+                           Recheck Cond: (offering_id = 4500)
+                           Heap Blocks: exact=201
+                           Buffers: shared hit=202 read=3
+                           ->  Bitmap Index Scan on idx_registration_offering  (cost=0.00..5.92 rows=200 width=0) (actual time=0.087..0.087 rows=201.00 loops=1)
+                                 Index Cond: (offering_id = 4500)
+                                 Index Searches: 1
+                                 Buffers: shared hit=1 read=3
+         ->  Index Scan using grade_pkey on grade g  (cost=0.42..8.26 rows=1 width=25) (actual time=0.035..0.035 rows=1.00 loops=201)
+               Index Cond: (registration_id = r.registration_id)
+               Index Searches: 201
+               Buffers: shared hit=595 read=209
+ Planning:
+   Buffers: shared hit=443 read=15
+ Planning Time: 24.665 ms
+ Execution Time: 14.383 ms
+(30 rows)
+
+
+Q2 (registry) : all FAILED results in the latest term ----------------------
+                                                                                    QUERY PLAN                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2082.04..2239.72 rows=20 width=21) (actual time=47.617..47.621 rows=20.00 loops=1)
+   Buffers: shared hit=6328 read=1210
+   ->  Incremental Sort  (cost=2082.04..172941.63 rows=21672 width=21) (actual time=47.615..47.617 rows=20.00 loops=1)
+         Sort Key: g.total_score, s.matric_no
+         Presorted Key: g.total_score
+         Full-sort Groups: 1  Sort Method: top-N heapsort  Average Memory: 27kB  Peak Memory: 27kB
+         Pre-sorted Groups: 1  Sort Method: top-N heapsort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=6328 read=1210
+         ->  Nested Loop  (cost=1.71..172092.39 rows=21672 width=21) (actual time=6.731..47.203 rows=91.00 loops=1)
+               Buffers: shared hit=6322 read=1210
+               ->  Nested Loop  (cost=1.42..171411.95 rows=21672 width=18) (actual time=6.689..46.823 rows=91.00 loops=1)
+                     Buffers: shared hit=6052 read=1210
+                     ->  Nested Loop  (cost=1.14..164772.21 rows=21672 width=13) (actual time=6.660..45.884 rows=91.00 loops=1)
+                           Buffers: shared hit=5803 read=1186
+                           ->  Nested Loop  (cost=0.84..158984.53 rows=173376 width=13) (actual time=0.269..41.705 rows=885.00 loops=1)
+                                 Buffers: shared hit=3256 read=1174
+                                 ->  Index Scan using idx_grade_failed_score on grade g  (cost=0.42..39729.65 rows=173376 width=13) (actual time=0.187..8.606 rows=885.00 loops=1)
+                                       Index Searches: 1
+                                       Buffers: shared hit=662 read=228
+                                 ->  Index Scan using registration_pkey on registration r  (cost=0.42..0.69 rows=1 width=16) (actual time=0.037..0.037 rows=1.00 loops=885)
+                                       Index Cond: (registration_id = g.registration_id)
+                                       Index Searches: 885
+                                       Buffers: shared hit=2594 read=946
+                           ->  Memoize  (cost=0.29..0.31 rows=1 width=8) (actual time=0.004..0.004 rows=0.10 loops=885)
+                                 Cache Key: r.offering_id
+                                 Cache Mode: logical
+                                 Hits: 32  Misses: 853  Evictions: 0  Overflows: 0  Memory Usage: 61kB
+                                 Buffers: shared hit=2547 read=12
+                                 ->  Index Scan using course_offering_pkey on course_offering o  (cost=0.28..0.30 rows=1 width=8) (actual time=0.003..0.003 rows=0.11 loops=853)
+                                       Index Cond: (offering_id = r.offering_id)
+                                       Filter: (term_id = 8)
+                                       Rows Removed by Filter: 1
+                                       Index Searches: 853
+                                       Buffers: shared hit=2547 read=12
+                     ->  Index Scan using student_pkey on student s  (cost=0.29..0.31 rows=1 width=13) (actual time=0.010..0.010 rows=1.00 loops=91)
+                           Index Cond: (student_id = r.student_id)
+                           Index Searches: 91
+                           Buffers: shared hit=249 read=24
+               ->  Memoize  (cost=0.29..0.36 rows=1 width=11) (actual time=0.004..0.004 rows=1.00 loops=91)
+                     Cache Key: o.course_id
+                     Cache Mode: logical
+                     Hits: 1  Misses: 90  Evictions: 0  Overflows: 0  Memory Usage: 10kB
+                     Buffers: shared hit=270
+                     ->  Index Scan using course_pkey on course c  (cost=0.28..0.35 rows=1 width=11) (actual time=0.003..0.003 rows=1.00 loops=90)
+                           Index Cond: (course_id = o.course_id)
+                           Index Searches: 90
+                           Buffers: shared hit=270
+ Planning:
+   Buffers: shared hit=176 read=8
+ Planning Time: 14.694 ms
+ Execution Time: 47.790 ms
+(51 rows)
+
+
+Q3 (student portal login) : find a student by e-mail, case-insensitive -----
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_student_lower_email on student  (cost=0.41..8.43 rows=1 width=30) (actual time=0.059..0.060 rows=1.00 loops=1)
+   Index Cond: (lower((email)::text) = 'student12345@student.example.org'::text)
+   Index Searches: 1
+   Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.111 ms
+ Execution Time: 0.071 ms
+(8 rows)
+
+
+Q4 (student portal) : full transcript for one student ----------------------
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Function Scan on fn_transcript  (cost=0.25..10.25 rows=1000 width=260) (actual time=9.144..9.219 rows=48.00 loops=1)
+   Buffers: shared hit=933 read=64
+ Planning Time: 0.053 ms
+ Execution Time: 9.259 ms
+(4 rows)
+
+
+Q5 (senate / dean) : pass rate per department per term ---------------------
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=50822.58..50829.22 rows=20 width=56) (actual time=1186.726..1205.450 rows=20.00 loops=1)
+   Buffers: shared hit=13685 read=3265, temp read=7528 written=7612
+   ->  Finalize GroupAggregate  (cost=50822.58..50849.14 rows=80 width=56) (actual time=1186.724..1205.445 rows=20.00 loops=1)
+         Group Key: d.code, t.session_label, t.semester
+         Buffers: shared hit=13685 read=3265, temp read=7528 written=7612
+         ->  Gather Merge  (cost=50822.58..50844.94 rows=192 width=32) (actual time=1186.705..1205.391 rows=61.00 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=13685 read=3265, temp read=7528 written=7612
+               ->  Sort  (cost=49822.55..49822.75 rows=80 width=32) (actual time=1085.480..1086.099 rows=113.67 loops=3)
+                     Sort Key: d.code, t.session_label, t.semester
+                     Sort Method: quicksort  Memory: 32kB
+                     Buffers: shared hit=13685 read=3265, temp read=7528 written=7612
+                     Worker 0:  Sort Method: quicksort  Memory: 32kB
+                     Worker 1:  Sort Method: quicksort  Memory: 32kB
+                     ->  Partial HashAggregate  (cost=49819.22..49820.02 rows=80 width=32) (actual time=1085.212..1085.846 rows=160.00 loops=3)
+                           Group Key: d.code, t.session_label, t.semester
+                           Batches: 1  Memory Usage: 48kB
+                           Buffers: shared hit=13655 read=3265, temp read=7528 written=7612
+                           Worker 0:  Batches: 1  Memory Usage: 48kB
+                           Worker 1:  Batches: 1  Memory Usage: 48kB
+                           ->  Hash Join  (cost=19114.13..43819.22 rows=400000 width=20) (actual time=306.909..966.302 rows=320000.00 loops=3)
+                                 Hash Cond: (o.term_id = t.term_id)
+                                 Buffers: shared hit=13655 read=3265, temp read=7528 written=7612
+                                 ->  Hash Join  (cost=19112.95..42211.79 rows=400000 width=10) (actual time=305.987..898.034 rows=320000.00 loops=3)
+                                       Hash Cond: (c.department_id = d.department_id)
+                                       Buffers: shared hit=13652 read=3265, temp read=7528 written=7612
+                                       ->  Hash Join  (cost=19111.50..40937.84 rows=400000 width=8) (actual time=305.049..839.752 rows=320000.00 loops=3)
+                                             Hash Cond: (o.course_id = c.course_id)
+                                             Buffers: shared hit=13649 read=3265, temp read=7528 written=7612
+                                             ->  Hash Join  (cost=19093.00..39861.92 rows=400000 width=10) (actual time=303.939..776.621 rows=320000.00 loops=3)
+                                                   Hash Cond: (r.offering_id = o.offering_id)
+                                                   Buffers: shared hit=13634 read=3265, temp read=7528 written=7612
+                                                   ->  Parallel Hash Join  (cost=18954.00..38672.00 rows=400000 width=8) (actual time=300.553..699.723 rows=320000.00 loops=3)
+                                                         Hash Cond: (g.registration_id = r.registration_id)
+                                                         Buffers: shared hit=13541 read=3265, temp read=7528 written=7612
+                                                         ->  Parallel Seq Scan on grade g  (cost=0.00..12806.00 rows=400000 width=12) (actual time=1.198..43.496 rows=320000.00 loops=3)
+                                                               Buffers: shared hit=6588 read=2218
+                                                         ->  Parallel Hash  (cost=12000.00..12000.00 rows=400000 width=12) (actual time=124.663..124.664 rows=320000.00 loops=3)
+                                                               Buckets: 262144  Batches: 8  Memory Usage: 7744kB
+                                                               Buffers: shared hit=6953 read=1047, temp written=3332
+                                                               ->  Parallel Seq Scan on registration r  (cost=0.00..12000.00 rows=400000 width=12) (actual time=0.120..45.972 rows=320000.00 loops=3)
+                                                                     Buffers: shared hit=6953 read=1047
+                                                   ->  Hash  (cost=79.00..79.00 rows=4800 width=10) (actual time=3.279..3.281 rows=4800.00 loops=3)
+                                                         Buckets: 8192  Batches: 1  Memory Usage: 261kB
+                                                         Buffers: shared hit=93
+                                                         ->  Seq Scan on course_offering o  (cost=0.00..79.00 rows=4800 width=10) (actual time=0.894..1.884 rows=4800.00 loops=3)
+                                                               Buffers: shared hit=93
+                                             ->  Hash  (cost=11.00..11.00 rows=600 width=6) (actual time=1.093..1.094 rows=600.00 loops=3)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 31kB
+                                                   Buffers: shared hit=15
+                                                   ->  Seq Scan on course c  (cost=0.00..11.00 rows=600 width=6) (actual time=0.862..0.970 rows=600.00 loops=3)
+                                                         Buffers: shared hit=15
+                                       ->  Hash  (cost=1.20..1.20 rows=20 width=6) (actual time=0.922..0.922 rows=20.00 loops=3)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             Buffers: shared hit=3
+                                             ->  Seq Scan on department d  (cost=0.00..1.20 rows=20 width=6) (actual time=0.874..0.877 rows=20.00 loops=3)
+                                                   Buffers: shared hit=3
+                                 ->  Hash  (cost=1.08..1.08 rows=8 width=14) (actual time=0.907..0.907 rows=8.00 loops=3)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=3
+                                       ->  Seq Scan on term t  (cost=0.00..1.08 rows=8 width=14) (actual time=0.882..0.885 rows=8.00 loops=3)
+                                             Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=105 read=4
+ Planning Time: 9.163 ms
+ Execution Time: 1205.758 ms
+(67 rows)
+
+
+Q6 (head of department) : top 3 students per programme by GPA, latest term -
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=38164.18..38165.61 rows=20 width=46) (actual time=349.641..351.179 rows=20.00 loops=1)
+   Buffers: shared hit=14571 read=3107 written=7, temp read=17 written=39
+   ->  Incremental Sort  (cost=38164.18..39594.45 rows=20000 width=46) (actual time=349.640..351.175 rows=20.00 loops=1)
+         Sort Key: ranked.programme_id, ranked.rnk, ranked.student_id
+         Presorted Key: ranked.programme_id
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=14571 read=3107 written=7, temp read=17 written=39
+         ->  Subquery Scan on ranked  (cost=38158.27..38808.25 rows=20000 width=46) (actual time=349.433..351.131 rows=22.00 loops=1)
+               Buffers: shared hit=14565 read=3107 written=7, temp read=17 written=39
+               ->  WindowAgg  (cost=38158.27..38558.25 rows=20000 width=46) (actual time=349.430..351.123 rows=22.00 loops=1)
+                     Window: w1 AS (PARTITION BY term_gpa.programme_id ORDER BY term_gpa.gpa ROWS UNBOUNDED PRECEDING)
+                     Run Condition: (rank() OVER w1 <= 3)
+                     Storage: Memory  Maximum Storage: 17kB
+                     Buffers: shared hit=14565 read=3107 written=7, temp read=17 written=39
+                     ->  Sort  (cost=38158.25..38208.25 rows=20000 width=38) (actual time=349.404..351.014 rows=1002.00 loops=1)
+                           Sort Key: term_gpa.programme_id, term_gpa.gpa DESC
+                           Sort Method: quicksort  Memory: 1534kB
+                           Buffers: shared hit=14565 read=3107 written=7, temp read=17 written=39
+                           ->  Subquery Scan on term_gpa  (cost=36379.48..36729.48 rows=20000 width=38) (actual time=326.661..339.674 rows=20000.00 loops=1)
+                                 Buffers: shared hit=14565 read=3107 written=7, temp read=17 written=39
+                                 ->  Finalize HashAggregate  (cost=36379.48..36729.48 rows=20000 width=38) (actual time=326.659..338.171 rows=20000.00 loops=1)
+                                       Group Key: s.student_id
+                                       Batches: 5  Memory Usage: 9009kB  Disk Usage: 224kB
+                                       Buffers: shared hit=14565 read=3107 written=7, temp read=17 written=39
+                                       ->  Gather  (cost=30849.48..35899.48 rows=48000 width=46) (actual time=277.482..295.468 rows=55278.00 loops=1)
+                                             Workers Planned: 2
+                                             Workers Launched: 2
+                                             Buffers: shared hit=14565 read=3107 written=7
+                                             ->  Partial HashAggregate  (cost=29849.48..30099.48 rows=20000 width=46) (actual time=233.976..242.634 rows=18426.00 loops=3)
+                                                   Group Key: s.student_id
+                                                   Batches: 1  Memory Usage: 7441kB
+                                                   Buffers: shared hit=14565 read=3107 written=7
+                                                   Worker 0:  Batches: 1  Memory Usage: 6929kB
+                                                   Worker 1:  Batches: 1  Memory Usage: 6929kB
+                                                   ->  Hash Join  (cost=14446.71..29224.48 rows=50000 width=12) (actual time=97.707..213.775 rows=40000.00 loops=3)
+                                                         Hash Cond: (o.course_id = c.course_id)
+                                                         Buffers: shared hit=14565 read=3107 written=7
+                                                         ->  Hash Join  (cost=14428.21..29073.81 rows=50000 width=14) (actual time=96.617..205.010 rows=40000.00 loops=3)
+                                                               Hash Cond: (r.student_id = s.student_id)
+                                                               Buffers: shared hit=14550 read=3107 written=7
+                                                               ->  Parallel Hash Join  (cost=13705.21..28219.54 rows=50000 width=12) (actual time=90.986..187.338 rows=40000.00 loops=3)
+                                                                     Hash Cond: (g.registration_id = r.registration_id)
+                                                                     Buffers: shared hit=13731 read=3107 written=7
+                                                                     ->  Parallel Seq Scan on grade g  (cost=0.00..12806.00 rows=400000 width=12) (actual time=1.200..27.150 rows=320000.00 loops=3)
+                                                                           Buffers: shared hit=6579 read=2227 written=7
+                                                                     ->  Parallel Hash  (cost=13080.21..13080.21 rows=50000 width=16) (actual time=70.423..70.426 rows=40000.00 loops=3)
+                                                                           Buckets: 131072  Batches: 1  Memory Usage: 6720kB
+                                                                           Buffers: shared hit=7152 read=880
+                                                                           ->  Hash Join  (cost=29.28..13080.21 rows=50000 width=16) (actual time=12.594..58.107 rows=40000.00 loops=3)
+                                                                                 Hash Cond: (r.offering_id = o.offering_id)
+                                                                                 Buffers: shared hit=7152 read=880
+                                                                                 ->  Parallel Seq Scan on registration r  (cost=0.00..12000.00 rows=400000 width=16) (actual time=0.071..24.251 rows=320000.00 loops=3)
+                                                                                       Buffers: shared hit=7122 read=878
+                                                                                 ->  Hash  (cost=21.78..21.78 rows=600 width=8) (actual time=0.223..0.225 rows=600.00 loops=3)
+                                                                                       Buckets: 1024  Batches: 1  Memory Usage: 32kB
+                                                                                       Buffers: shared hit=30 read=2
+                                                                                       ->  Index Scan using idx_course_offering_term on course_offering o  (cost=0.28..21.78 rows=600 width=8) (actual time=0.092..0.168 rows=600.00 loops=3)
+                                                                                             Index Cond: (term_id = 8)
+                                                                                             Index Searches: 3
+                                                                                             Buffers: shared hit=30 read=2
+                                                               ->  Hash  (cost=473.00..473.00 rows=20000 width=6) (actual time=5.502..5.503 rows=20000.00 loops=3)
+                                                                     Buckets: 32768  Batches: 1  Memory Usage: 999kB
+                                                                     Buffers: shared hit=819
+                                                                     ->  Seq Scan on student s  (cost=0.00..473.00 rows=20000 width=6) (actual time=0.940..3.239 rows=20000.00 loops=3)
+                                                                           Buffers: shared hit=819
+                                                         ->  Hash  (cost=11.00..11.00 rows=600 width=6) (actual time=1.080..1.081 rows=600.00 loops=3)
+                                                               Buckets: 1024  Batches: 1  Memory Usage: 32kB
+                                                               Buffers: shared hit=15
+                                                               ->  Seq Scan on course c  (cost=0.00..11.00 rows=600 width=6) (actual time=0.851..0.950 rows=600.00 loops=3)
+                                                                     Buffers: shared hit=15
+ Planning:
+   Buffers: shared hit=83 read=2
+ Planning Time: 2.247 ms
+ Execution Time: 373.487 ms
+(74 rows)
+
+
+Q7 (registry) : students with CGPA >= 3.2 (top performers; synthetic data peaks near 3.3) ---------
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=54868.48..54868.53 rows=20 width=45) (actual time=1741.211..1819.744 rows=20.00 loops=1)
+   Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+   ->  Sort  (cost=54868.48..54885.14 rows=6667 width=45) (actual time=1741.207..1819.735 rows=20.00 loops=1)
+         Sort Key: (round((sum((g.grade_point * (c.credit_units)::numeric)) / (sum(c.credit_units))::numeric), 2)) DESC, s.student_id
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+         ->  Finalize HashAggregate  (cost=54241.07..54691.07 rows=6667 width=45) (actual time=1718.482..1819.407 rows=361.00 loops=1)
+               Group Key: s.matric_no
+               Filter: ((sum((g.grade_point * (c.credit_units)::numeric)) / (sum(c.credit_units))::numeric) >= 3.2)
+               Batches: 1  Memory Usage: 9233kB
+               Rows Removed by Filter: 19639
+               Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+               ->  Gather  (cost=48711.07..53761.07 rows=48000 width=53) (actual time=1563.463..1686.464 rows=60000.00 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+                     ->  Partial HashAggregate  (cost=47711.07..47961.07 rows=20000 width=53) (actual time=1466.087..1488.358 rows=20000.00 loops=3)
+                           Group Key: s.matric_no
+                           Batches: 1  Memory Usage: 7697kB
+                           Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+                           Worker 0:  Batches: 1  Memory Usage: 7697kB
+                           Worker 1:  Batches: 1  Memory Usage: 7697kB
+                           ->  Hash Join  (cost=19834.50..42711.07 rows=400000 width=19) (actual time=320.877..1181.329 rows=320000.00 loops=3)
+                                 Hash Cond: (o.course_id = c.course_id)
+                                 Buffers: shared hit=15192 read=2541 written=5, temp read=7936 written=8020
+                                 ->  Hash Join  (cost=19816.00..41635.15 rows=400000 width=21) (actual time=318.739..1092.758 rows=320000.00 loops=3)
+                                       Hash Cond: (r.offering_id = o.offering_id)
+                                       Buffers: shared hit=15177 read=2541 written=5, temp read=7936 written=8020
+                                       ->  Hash Join  (cost=19677.00..40445.22 rows=400000 width=21) (actual time=314.728..981.981 rows=320000.00 loops=3)
+                                             Hash Cond: (r.student_id = s.student_id)
+                                             Buffers: shared hit=15084 read=2541 written=5, temp read=7936 written=8020
+                                             ->  Parallel Hash Join  (cost=18954.00..38672.00 rows=400000 width=12) (actual time=303.628..830.029 rows=320000.00 loops=3)
+                                                   Hash Cond: (g.registration_id = r.registration_id)
+                                                   Buffers: shared hit=14265 read=2541 written=5, temp read=7936 written=8020
+                                                   ->  Parallel Seq Scan on grade g  (cost=0.00..12806.00 rows=400000 width=12) (actual time=1.984..40.870 rows=320000.00 loops=3)
+                                                         Buffers: shared hit=6861 read=1945
+                                                   ->  Parallel Hash  (cost=12000.00..12000.00 rows=400000 width=16) (actual time=143.900..143.902 rows=320000.00 loops=3)
+                                                         Buckets: 262144  Batches: 8  Memory Usage: 7712kB
+                                                         Buffers: shared hit=7404 read=596 written=5, temp written=3736
+                                                         ->  Parallel Seq Scan on registration r  (cost=0.00..12000.00 rows=400000 width=16) (actual time=0.120..62.034 rows=320000.00 loops=3)
+                                                               Buffers: shared hit=7404 read=596 written=5
+                                             ->  Hash  (cost=473.00..473.00 rows=20000 width=13) (actual time=10.915..10.916 rows=20000.00 loops=3)
+                                                   Buckets: 32768  Batches: 1  Memory Usage: 1135kB
+                                                   Buffers: shared hit=819
+                                                   ->  Seq Scan on student s  (cost=0.00..473.00 rows=20000 width=13) (actual time=1.426..5.640 rows=20000.00 loops=3)
+                                                         Buffers: shared hit=819
+                                       ->  Hash  (cost=79.00..79.00 rows=4800 width=8) (actual time=3.933..3.934 rows=4800.00 loops=3)
+                                             Buckets: 8192  Batches: 1  Memory Usage: 252kB
+                                             Buffers: shared hit=93
+                                             ->  Seq Scan on course_offering o  (cost=0.00..79.00 rows=4800 width=8) (actual time=1.763..2.719 rows=4800.00 loops=3)
+                                                   Buffers: shared hit=93
+                                 ->  Hash  (cost=11.00..11.00 rows=600 width=6) (actual time=2.117..2.123 rows=600.00 loops=3)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 32kB
+                                       Buffers: shared hit=15
+                                       ->  Seq Scan on course c  (cost=0.00..11.00 rows=600 width=6) (actual time=1.767..1.939 rows=600.00 loops=3)
+                                             Buffers: shared hit=15
+ Planning:
+   Buffers: shared hit=64
+ Planning Time: 2.818 ms
+ Execution Time: 1827.988 ms
+(60 rows)
+
+
+Q5-MV pass rate per department per term (materialised view)
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.14..2.23 rows=20 width=30) (actual time=0.178..0.192 rows=20.00 loops=1)
+   Buffers: shared read=2
+   ->  Index Scan using ux_mv_dept_term on mv_department_term_stats  (cost=0.14..16.86 rows=160 width=30) (actual time=0.175..0.183 rows=20.00 loops=1)
+         Index Searches: 1
+         Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=39 read=1
+ Planning Time: 3.589 ms
+ Execution Time: 0.229 ms
+(9 rows)
+
+
+Q7-MV students with CGPA >= 3.2 (materialised view)
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..29.42 rows=20 width=19) (actual time=0.176..0.338 rows=20.00 loops=1)
+   Buffers: shared hit=20 read=2
+   ->  Index Scan using idx_mv_cgpa_rank on mv_student_cgpa  (cost=0.29..526.18 rows=361 width=19) (actual time=0.173..0.330 rows=20.00 loops=1)
+         Index Cond: (cgpa >= 3.2)
+         Index Searches: 1
+         Buffers: shared hit=20 read=2
+ Planning:
+   Buffers: shared hit=41 read=2
+ Planning Time: 6.491 ms
+ Execution Time: 0.378 ms
+(10 rows)
+
