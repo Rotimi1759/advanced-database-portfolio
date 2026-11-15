@@ -1,0 +1,318 @@
+
+=== Q1 transcript of CSC/2024/001
+{
+  _id: 'CSC/2024/001',
+  name: 'Oluwaseun Adeyemi',
+  programme: 'B.Sc. Computer Science',
+  department: 'CSC',
+  entryYear: 2024,
+  cgpa: 3.75,
+  terms: [
+    {
+      session: '2025/2026',
+      semester: 1,
+      gpa: 4.5,
+      courses: [
+        {
+          code: 'CSC201',
+          title: 'Data Structures and Algorithms',
+          units: 3,
+          ca: 29,
+          exam: 48,
+          total: 77,
+          letter: 'A',
+          gradePoint: 5
+        },
+        {
+          code: 'CSC301',
+          title: 'Database Management Systems',
+          units: 3,
+          ca: 26,
+          exam: 43,
+          total: 69,
+          letter: 'B',
+          gradePoint: 4
+        }
+      ]
+    },
+    {
+      session: '2025/2026',
+      semester: 2,
+      gpa: 3,
+      courses: [
+        {
+          code: 'CSC302',
+          title: 'Operating Systems',
+          units: 3,
+          ca: 22,
+          exam: 20,
+          total: 42,
+          letter: 'E',
+          gradePoint: 1
+        },
+        {
+          code: 'CSC401',
+          title: 'Software Engineering',
+          units: 3,
+          ca: 25,
+          exam: 51,
+          total: 76,
+          letter: 'A',
+          gradePoint: 5
+        }
+      ]
+    }
+  ]
+}
+
+=== Q2 CGPA >= 3.5
+[
+  {
+    _id: 'BUS/2024/001',
+    name: 'Chiamaka Okafor',
+    department: 'BUS',
+    cgpa: 4.4
+  },
+  {
+    _id: 'CSC/2024/001',
+    name: 'Oluwaseun Adeyemi',
+    department: 'CSC',
+    cgpa: 3.75
+  }
+]
+
+=== Q3 students who registered CSC301
+[
+  {
+    _id: 'CSC/2024/001',
+    name: 'Oluwaseun Adeyemi'
+  },
+  {
+    _id: 'CSC/2024/002',
+    name: 'Amina Suleiman'
+  }
+]
+
+=== Q4 semester GPA per student (recomputed)
+[
+  {
+    _id: 'CSC/2024/002',
+    name: 'Amina Suleiman',
+    session: '2025/2026',
+    semester: 1,
+    gpa: 2
+  },
+  {
+    _id: 'CSC/2024/002',
+    name: 'Amina Suleiman',
+    session: '2025/2026',
+    semester: 2,
+    gpa: 4
+  },
+  {
+    _id: 'EEE/2024/001',
+    name: 'Bamidele Fashola',
+    session: '2025/2026',
+    semester: 1,
+    gpa: 4.5
+  },
+  {
+    _id: 'EEE/2024/001',
+    name: 'Bamidele Fashola',
+    session: '2025/2026',
+    semester: 2,
+    gpa: 0
+  },
+  {
+    _id: 'BUS/2024/001',
+    name: 'Chiamaka Okafor',
+    session: '2025/2026',
+    semester: 1,
+    gpa: 4
+  },
+  {
+    _id: 'BUS/2024/001',
+    name: 'Chiamaka Okafor',
+    session: '2025/2026',
+    semester: 2,
+    gpa: 5
+  },
+  {
+    _id: 'CSC/2024/001',
+    name: 'Oluwaseun Adeyemi',
+    session: '2025/2026',
+    semester: 1,
+    gpa: 4.5
+  },
+  {
+    _id: 'CSC/2024/001',
+    name: 'Oluwaseun Adeyemi',
+    session: '2025/2026',
+    semester: 2,
+    gpa: 3
+  },
+  {
+    _id: 'MTH/2024/001',
+    name: 'Zainab Lawal',
+    session: '2025/2026',
+    semester: 1,
+    gpa: 2
+  },
+  {
+    _id: 'MTH/2024/001',
+    name: 'Zainab Lawal',
+    session: '2025/2026',
+    semester: 2,
+    gpa: 5
+  }
+]
+
+=== Q5 pass rate per course
+[
+  {
+    _id: 'BUS201',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 60
+  },
+  {
+    _id: 'BUS301',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 73
+  },
+  {
+    _id: 'CSC201',
+    results: 2,
+    passRatePct: 100,
+    avgTotal: 64
+  },
+  {
+    _id: 'CSC301',
+    results: 2,
+    passRatePct: 100,
+    avgTotal: 56.5
+  },
+  {
+    _id: 'CSC302',
+    results: 2,
+    passRatePct: 100,
+    avgTotal: 56.5
+  },
+  {
+    _id: 'CSC401',
+    results: 2,
+    passRatePct: 100,
+    avgTotal: 66.5
+  },
+  {
+    _id: 'EEE201',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 90
+  },
+  {
+    _id: 'EEE202',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 66
+  },
+  {
+    _id: 'EEE301',
+    results: 1,
+    passRatePct: 0,
+    avgTotal: 37
+  },
+  {
+    _id: 'MTH201',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 64
+  },
+  {
+    _id: 'MTH202',
+    results: 1,
+    passRatePct: 0,
+    avgTotal: 35
+  },
+  {
+    _id: 'MTH301',
+    results: 1,
+    passRatePct: 100,
+    avgTotal: 80
+  }
+]
+
+=== Q6 average CGPA per department
+[
+  {
+    _id: 'BUS',
+    students: 1,
+    avgCgpa: 4.4
+  },
+  {
+    _id: 'CSC',
+    students: 2,
+    avgCgpa: 3.38
+  },
+  {
+    _id: 'MTH',
+    students: 1,
+    avgCgpa: 3
+  },
+  {
+    _id: 'EEE',
+    students: 1,
+    avgCgpa: 3
+  }
+]
+
+=== Q7 prerequisite chain of CSC401 ($graphLookup)
+[
+  {
+    _id: 'CSC401',
+    title: 'Software Engineering',
+    chain: [
+      {
+        _id: 'CSC302',
+        depth: Long('0')
+      },
+      {
+        _id: 'CSC301',
+        depth: Long('0')
+      },
+      {
+        _id: 'CSC201',
+        depth: Long('1')
+      }
+    ]
+  }
+]
+
+=== Q8 update result
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+
+=== Q9 courses with labHours (attribute exists only on some documents)
+[
+  {
+    _id: 'CSC301',
+    title: 'Database Management Systems',
+    labHours: 24
+  },
+  {
+    _id: 'EEE201',
+    title: 'Circuit Theory',
+    labHours: 30
+  },
+  {
+    _id: 'EEE202',
+    title: 'Digital Electronics',
+    labHours: 30
+  }
+]

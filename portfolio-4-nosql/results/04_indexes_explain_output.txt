@@ -1,0 +1,14 @@
+
+--- BEFORE indexes (only the default _id index)
+find cgpa >= 3.5 sort cgpa desc                stage=COLLSCAN     docsExamined=5       keysExamined=0       returned=2      ms=4
+find terms.courses.code = CSC301               stage=COLLSCAN     docsExamined=5       keysExamined=0       returned=2      ms=0
+find department=CSC sort cgpa desc             stage=COLLSCAN     docsExamined=5       keysExamined=0       returned=2      ms=0
+courses: prerequisites contains CSC201         stage=COLLSCAN     docsExamined=12      keysExamined=0       returned=2      ms=0
+
+Indexes on transcripts: _id_, cgpa_-1, terms.courses.code_1, department_1_cgpa_-1
+
+--- AFTER indexes
+find cgpa >= 3.5 sort cgpa desc                stage=IXSCAN       docsExamined=2       keysExamined=2       returned=2      ms=19
+find terms.courses.code = CSC301               stage=IXSCAN       docsExamined=2       keysExamined=2       returned=2      ms=17
+find department=CSC sort cgpa desc             stage=IXSCAN       docsExamined=2       keysExamined=2       returned=2      ms=16
+courses: prerequisites contains CSC201         stage=IXSCAN       docsExamined=2       keysExamined=2       returned=2      ms=18
